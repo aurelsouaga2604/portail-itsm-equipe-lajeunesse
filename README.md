@@ -9,8 +9,7 @@
 ## Hypothèses
 Valeurs choisies par l'équipe quand le dossier ne les donne pas. À remplacer par la réponse du DSI si un jeton est joué.
 
-- [HYPOTHÈSE] Priorité (RG-04) : le demandeur déclare l'impact et l'urgence, le portail calcule la priorité avec la matrice de RG-04, seul le support la modifie.
-- [HYPOTHÈSE] Délais de prise en charge avant alerte (RG-08) : Haute 1 heure ouvrée, Normale 4 heures ouvrées, Basse 1 jour ouvré.
+- [HYPOTHÈSE] Seul le responsable du support peut modifier la priorité calculée (RG-04).
 - [HYPOTHÈSE] Champs obligatoires d'un incident (RG-03) : catégorie, service, description, impact, urgence.
 - [HYPOTHÈSE] Pièces jointes (RG-05) : images et PDF, 10 Mo au plus par fichier.
 - [HYPOTHÈSE] Manager sans réponse (RG-13) : relance après 2 jours ouvrés, transmission au DSI après 5 jours ouvrés, jamais de validation automatique.
