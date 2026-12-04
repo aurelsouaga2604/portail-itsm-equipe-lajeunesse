@@ -1,0 +1,71 @@
+@startuml
+title Traiter un incident, de la déclaration à la clôture
+
+|Collaborateur|
+start
+repeat
+  :Saisir la déclaration de l'incident (UC01) ;
+  |Portail|
+  :Contrôler les informations obligatoires (RG-03) ;
+repeat while (Information obligatoire manquante ? (UC01 A3)) is ([oui]) not ([non])
+
+:Calculer la priorité (RG-04) ;
+:Enregistrer le ticket au statut « Nouveau » (RG-06, RG-09) ;
+fork
+  :Notifier le demandeur (RG-07) ;
+fork again
+  :Notifier l'équipe N1 (RG-07) ;
+end fork
+
+if (Délai de prise en charge dépassé ? (RG-08)) then ([oui])
+  :Alerter le responsable du support (RG-08) ;
+  note right
+    Déclenché par le temps :
+    le délai associé à la priorité est écoulé
+  end note
+  |Responsable du support|
+  :Affecter le ticket à un technicien N1 ;
+else ([non])
+endif
+
+repeat
+  |Technicien N1|
+  :Prendre en charge le ticket ;
+  if (Le N1 peut résoudre le ticket ? (RG-14)) then ([oui])
+    :Passer le ticket à « Résolu » (RG-15) ;
+  else ([non])
+    :Escalader au niveau 2 avec les tests déjà faits (RG-14) ;
+    |Technicien N2|
+    :Résoudre le ticket escaladé ;
+    :Passer le ticket à « Résolu » (RG-15) ;
+  endif
+
+  |Portail|
+  :Notifier le demandeur de la résolution (RG-07, RG-09) ;
+  |Collaborateur|
+  if (Réponse du demandeur dans les 3 jours ouvrés ? (RG-16)) then ([non])
+    |Portail|
+    :Clôturer automatiquement le ticket (RG-16) ;
+    |Collaborateur|
+    if (Problème persistant dans les 5 jours ouvrés après la clôture ? (RG-17)) then ([oui])
+      :Rouvrir le ticket (RG-17) ;
+    else ([non])
+    endif
+  else ([oui])
+    if (Le demandeur confirme la résolution ? (RG-15)) then ([oui])
+      :Confirmer la résolution ;
+      |Portail|
+      :Clôturer le ticket (RG-15) ;
+      |Collaborateur|
+      if (Problème persistant dans les 5 jours ouvrés après la clôture ? (RG-17)) then ([oui])
+        :Rouvrir le ticket (RG-17) ;
+      else ([non])
+      endif
+    else ([non])
+      :Rouvrir le ticket (RG-17) ;
+    endif
+  endif
+repeat while (Ticket rouvert ? (RG-17)) is ([oui]) not ([non])
+
+stop
+@enduml

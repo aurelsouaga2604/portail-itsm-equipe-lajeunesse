@@ -19,13 +19,17 @@ Une règle de gestion est une contrainte du métier, vraie quelle que soit l'int
 | RG-11 | Une demande de logiciel payant doit être validée par le manager du demandeur, puis par le DSI, dans cet ordre. | Yao : « tout logiciel payant doit passer par moi en plus du manager » ; pièce 3 : « Manager puis DSI » | UC02 |
 | RG-12 | Un refus de demande par le manager ou par le DSI exige un motif. Le motif est communiqué au demandeur. | Bamba : « si je refuse, je dois pouvoir dire pourquoi » | UC02 |
 | RG-13 | Une demande sans réponse du manager est relancée après 2 jours ouvrés. Sans réponse après 5 jours ouvrés, la décision est transmise au DSI. Une demande n'est jamais validée automatiquement. [HYPOTHÈSE sur les délais et sur le DSI comme relais] | Bamba : « il ne faudrait pas que tout soit bloqué si je ne réponds pas » mais « je ne veux pas découvrir qu'un stagiaire a accès à l'ERP » | UC02 |
+| RG-14 | Un technicien N1 qui ne peut pas résoudre un ticket l'escalade au niveau 2 en lui transmettant la liste de ce qu'il a déjà testé. Le N2 ne redemande pas ces informations au N1 ni au demandeur. | Kouassi : « Quand je n'arrive pas à régler un problème, je le passe au N2, mais souvent il me rappelle pour me redemander ce que j'ai déjà testé » | UC01 (cycle de vie), activite-traiter-incident.puml |
+| RG-15 | Seul un technicien peut passer un ticket à « Résolu ». Un ticket « Résolu » est clôturé quand le demandeur confirme la résolution ou, à défaut de réponse, selon RG-16. Un ticket n'est jamais clôturé sans avoir été « Résolu ». [HYPOTHÈSE sur l'arbitrage entre technicien et demandeur] | Kouassi : « Dès qu'on a réparé, on ferme » ; Adjoua : « l'idéal serait que l'utilisateur confirme que c'est réglé » | UC01 (cycle de vie), activite-traiter-incident.puml |
+| RG-16 | Un ticket « Résolu » sans réponse du demandeur après 3 jours ouvrés est clôturé automatiquement. [HYPOTHÈSE sur le délai] | Adjoua : « beaucoup ne répondent jamais » | UC01 (cycle de vie), activite-traiter-incident.puml |
+| RG-17 | Le demandeur peut rouvrir son ticket si le problème persiste, tant que le ticket est « Résolu » ou dans les 5 jours ouvrés après sa clôture. Un ticket rouvert est de nouveau pris en charge par un technicien et la réouverture est inscrite dans l'historique (RG-09). Passé ce délai, le demandeur crée un nouveau ticket. [HYPOTHÈSE sur le délai] | Traoré : « on ferme mes tickets alors que ça ne marche toujours pas. Je veux pouvoir rouvrir » | UC01 (cycle de vie), activite-traiter-incident.puml |
 
 ## Contradictions et lacunes du dossier
 
 | # | Contradiction ou lacune | Qui | Décision de l'équipe | Traitement |
 |---|---|---|---|---|
 | 1 | Qui fixe la priorité ? Le support seul, ou les utilisateurs eux-mêmes ? | Adjoua, Bamba, Traoré | Le demandeur déclare impact et urgence, le portail calcule la priorité, le support peut la corriger (RG-04). | [HYPOTHÈSE] (jeton non joué) |
-| 2 | Qui peut fermer un ticket, et quand ? Le N1 dès la réparation, le demandeur après confirmation, ou automatiquement s'il ne répond jamais ? Traoré veut aussi rouvrir. | Adjoua, Kouassi, Traoré | Le technicien passe le ticket à « Résolu ». Le demandeur confirme ou rouvre. Sans réponse après 3 jours ouvrés, clôture automatique. Réouverture possible 5 jours ouvrés après la clôture. | [HYPOTHÈSE] (jeton non joué). Devient une règle à l'atelier 4 |
+| 2 | Qui peut fermer un ticket, et quand ? Le N1 dès la réparation, le demandeur après confirmation, ou automatiquement s'il ne répond jamais ? Traoré veut aussi rouvrir. | Adjoua, Kouassi, Traoré | Le technicien passe le ticket à « Résolu ». Le demandeur confirme ou rouvre. Sans réponse après 3 jours ouvrés, clôture automatique. Réouverture possible 5 jours ouvrés après la clôture. | [HYPOTHÈSE]. Devenu RG-15, RG-16 et RG-17 (atelier 4) |
 | 3 | Le manager valide-t-il « tout » ce que demande son équipe ? Un mot de passe bloqué n'attend pas son accord. | Bamba, Kouassi | Le catalogue fait foi : la validation dépend du service (RG-10). | Tranché sans jeton, par la pièce 3 |
 | 4 | Le manager doit tout valider, mais rien ne doit être bloqué s'il est absent. | Bamba | Relance, puis relais au DSI, jamais de validation automatique (RG-13). | [HYPOTHÈSE] |
 | 5 | Les agences sans réseau ne peuvent pas ouvrir un portail web. | Traoré, note de cadrage | Pas de mode hors ligne en version 1. Le collaborateur appelle, le technicien N1 enregistre le ticket (cas « Enregistrer un ticket pour un collaborateur »). | Tranché : Traoré donne lui-même la solution |
@@ -33,6 +37,6 @@ Une règle de gestion est une contrainte du métier, vraie quelle que soit l'int
 | 7 | Une capture d'écran oui, une vidéo de 200 Mo non, mais aucune limite chiffrée. | Kouassi | Images et PDF, 10 Mo au plus (RG-05). | [HYPOTHÈSE] |
 | 8 | Demandes hors périmètre : congés, chatbot, mode sombre, bouton rouge « Urgent » (qui contredit en plus RG-04). | Yao, Bamba, Kouassi | Hors version 1, voir acteurs.md. | Tranché par la note de cadrage |
 
-## À reprendre à l'atelier 4
+## Règles ajoutées à l'atelier 4
 
-Escalade N1 vers N2 (le N2 doit recevoir ce que le N1 a déjà testé), clôture automatique, réouverture : ces règles deviendront RG-14 et suivantes quand une fiche les citera, après les réponses aux jetons.
+Escalade N1 vers N2 (RG-14), résolution et clôture (RG-15), clôture automatique (RG-16) et réouverture (RG-17) sont utilisées par le diagramme d'activité `activite-traiter-incident.puml`. Chaque décision du diagramme renvoie à une de ces règles, à une règle de l'atelier 3 ou à un scénario de UC01.

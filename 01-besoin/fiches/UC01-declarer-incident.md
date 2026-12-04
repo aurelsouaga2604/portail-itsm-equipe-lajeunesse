@@ -39,7 +39,8 @@ En gras : l'acteur. En normal : le système.
 - La création du ticket est inscrite dans l'historique (RG-09).
 - Le collaborateur et l'équipe concernée sont notifiés, tout de suite ou dès le rétablissement de la messagerie (RG-07).
 - Tant qu'aucun technicien ne l'a pris en charge, le ticket est surveillé : le responsable du support est alerté si le délai est dépassé (RG-08).
+- Le ticket suit ensuite son cycle de vie jusqu'à sa clôture : escalade (RG-14), résolution (RG-15), clôture automatique (RG-16) et réouverture (RG-17), décrits dans le diagramme d'activité.
 
 ## Règles de gestion appliquées
 
-- RG-01, RG-02, RG-03, RG-04, RG-05, RG-06, RG-07, RG-08, RG-09
+- RG-01, RG-02, RG-03, RG-04, RG-05, RG-06, RG-07, RG-08, RG-09, RG-14, RG-15, RG-16, RG-17
