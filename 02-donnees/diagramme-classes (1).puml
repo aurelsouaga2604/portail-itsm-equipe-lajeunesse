@@ -1,0 +1,197 @@
+@startuml
+title Portail ITSM SLD - Diagramme de classes (atelier 6)
+
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 70
+
+' ============================================================
+' Sources : 02-donnees/classes-candidates.md (atelier 5),
+'           regles-de-gestion.md (RG-01 a RG-17), fiches UC01 et UC02.
+' Convention : attributs prives (-), operations publiques (+).
+' [0..1] = attribut facultatif (colonne qui acceptera NULL a l'atelier 7).
+' ============================================================
+
+' ---------- Enumerations (listes fermees) ----------
+enum Statut {
+  NOUVEAU
+  EN_ATTENTE_VALIDATION
+  REFUSE
+  EN_COURS
+  ESCALADE
+  RESOLU
+  CLOTURE
+}
+
+enum Impact {
+  UNE_PERSONNE
+  UN_SERVICE
+  UNE_AGENCE
+}
+
+enum Urgence {
+  FAIBLE
+  MOYENNE
+  HAUTE
+}
+
+enum Priorite {
+  P1
+  P2
+  P3
+  P4
+}
+
+enum TypeTicket {
+  INCIDENT
+  DEMANDE
+}
+
+enum NiveauTraitement {
+  N1
+  N2_SYSTEMES_RESEAUX
+  N2_APPLICATIONS
+}
+
+enum ValidationRequise {
+  AUCUNE
+  MANAGER
+  MANAGER_PUIS_DSI
+}
+
+enum Decision {
+  EN_ATTENTE
+  VALIDEE
+  REFUSEE
+}
+
+enum Role {
+  COLLABORATEUR
+  MANAGER
+  TECHNICIEN_N1
+  TECHNICIEN_N2
+  RESPONSABLE_SUPPORT
+  DSI
+}
+
+' ---------- Classes ----------
+class Utilisateur {
+  - nom : String
+  - email : String
+  - identifiantWindows : String
+  - role : Role
+  + seConnecter()
+}
+
+abstract class Ticket {
+  - numero : Integer
+  - description : String
+  - impact : Impact [0..1]
+  - urgence : Urgence [0..1]
+  - priorite : Priorite [0..1]
+  - statut : Statut
+  - dateCreation : DateTime
+  - diagnostic : String [0..1]
+  + verifierInformations() : Boolean
+  + calculerPriorite() : Priorite
+  + changerStatut(nouveauStatut : Statut, auteur : Utilisateur)
+  + notifierDemandeur()
+  + delaiDepasse() : Boolean
+  + affecter(technicien : Utilisateur)
+  + prendreEnCharge()
+  + escalader(diagnostic : String)
+  + resoudre()
+  + cloturer()
+  + rouvrir()
+}
+
+class Incident {
+}
+
+class Demande {
+  - nomLogiciel : String
+  - justification : String
+}
+
+class Categorie {
+  - libelle : String
+}
+
+class ServiceCatalogue {
+  - libelle : String
+  - type : TypeTicket
+  - validationRequise : ValidationRequise
+  - niveauTraitement : NiveauTraitement
+}
+
+class PieceJointe {
+  - nomFichier : String
+  - typeFichier : String
+  - tailleMo : Real
+  + estValide() : Boolean
+}
+
+class HistoriqueStatut {
+  - ancienStatut : Statut [0..1]
+  - nouveauStatut : Statut
+  - dateHeure : DateTime
+  - motif : String [0..1]
+}
+
+class NiveauPriorite {
+  - priorite : Priorite
+  - delaiPriseEnCharge : String
+  - delaiResolution : String
+}
+
+class Validation {
+  - ordre : Integer
+  - decision : Decision
+  - motif : String [0..1]
+  - dateDemande : DateTime
+  - dateDecision : DateTime [0..1]
+  + valider()
+  + refuser(motif : String)
+  + relancer()
+}
+
+' ---------- Generalisation : Incident et Demande sont des sortes de Ticket ----------
+Ticket <|-- Incident
+Ticket <|-- Demande
+
+' ---------- Associations ----------
+' RG-02, RG-06 : un ticket a un demandeur (utilisateur identifie, RG-01)
+Ticket "*" --> "1" Utilisateur : demandeur
+' RG-08 / diagramme d'activite : le technicien affecte n'existe pas a la creation
+Ticket "*" --> "0..1" Utilisateur : technicienAffecte
+' UC02 : le portail connait le manager (le DSI n'en a pas)
+Utilisateur "*" --> "0..1" Utilisateur : manager
+' RG-02 : tout ticket est rattache a un service du catalogue
+Ticket "*" --> "1" ServiceCatalogue : service
+' UC01 etape 2 : categorie et service (la categorie du ticket se lit via son service)
+ServiceCatalogue "*" --> "1" Categorie : categorie
+
+' ---------- Compositions (le tout = Ticket, losange plein de son cote) ----------
+' Exigence d'audit + RG-09 : 1..* car la creation est le premier changement de statut
+Ticket "1" *-- "1..*" HistoriqueStatut : historique
+' RG-05 : pas de limite du nombre de fichiers dans nos regles, 10 Mo chacun
+Ticket "1" *-- "0..*" PieceJointe : piecesJointes
+
+' RG-09 : auteur du changement (vide quand c'est le systeme)
+HistoriqueStatut "*" --> "0..1" Utilisateur : auteur
+
+' ---------- Classe d'association : Validation (RG-10, RG-11, RG-12, RG-13) ----------
+' 0..2 : aucune validation (mot de passe), manager seul, ou manager puis DSI
+Demande "*" -- "0..2" Utilisateur : validateur
+(Demande, Utilisateur) .. Validation
+
+' ---------- Dependance : les delais de RG-08 viennent de la grille du DSI ----------
+Ticket ..> NiveauPriorite : lit les delais\nvia priorite
+
+note bottom of ServiceCatalogue
+  Contrainte : un Incident n'est rattache qu'a un
+  service de type INCIDENT, une Demande a un
+  service de type DEMANDE (RG-02).
+end note
+
+@enduml

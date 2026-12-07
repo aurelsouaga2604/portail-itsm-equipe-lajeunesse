@@ -112,8 +112,19 @@ Verbes écartés : « enregistrer le ticket » est le travail de la base de donn
 
 HistoriqueStatut garde une ligne par changement de statut d'un ticket : ancienStatut, nouveauStatut, dateHeure, auteur (lien vers Utilisateur, vide quand c'est le système) et motif. Un Ticket possède plusieurs HistoriqueStatut, et un HistoriqueStatut n'existe pas sans son Ticket : ce sera une composition à l'atelier 6.
 
-## 6. Points à trancher à l'atelier 6
+## 6. Décisions prises à l'atelier 6
 
-- Une Demande a-t-elle une priorité ? Pour l'instant impact, urgence et priorité sont sur Ticket.
-- Les rôles sont-ils un attribut de Utilisateur ou des classes filles ?
-- Une classe Notification est-elle utile pour garder les envois en attente ?
+Les trois points laissés ouverts à l'atelier 5 sont tranchés dans `diagramme-classes.puml` :
+
+- **Priorité d'une Demande** : `impact`, `urgence` et `priorite` restent sur Ticket, car les délais de RG-08 s'appliquent à tous les tickets. Ils sont facultatifs (`[0..1]`) : UC02 ne demande ni impact ni urgence. La règle RG-03 (champs obligatoires) ne vaut que pour un Incident.
+- **Rôles** : un attribut `role : Role` sur Utilisateur, pas de classes filles. Les six rôles ne portent pas de données différentes. Le Manager est un Utilisateur avec un manager lui-même (association réflexive `manager`).
+- **Notification** : pas de classe. Les envois en attente de RG-07 (UC01 A4) relèvent de la file d'envoi de la messagerie, à voir en séance 3. Le modèle garde l'opération `notifierDemandeur()`.
+
+Ajustements faits en dessinant :
+
+- `Validation` gagne `dateDemande` (nécessaire à `relancer()`, RG-13). `motif` et `dateDecision` sont facultatifs tant que la décision est `EN_ATTENTE`.
+- `HistoriqueStatut.ancienStatut` est facultatif : la création du ticket n'a pas d'ancien statut.
+- Nouvelle énumération `TypeTicket` (INCIDENT, DEMANDE) pour `ServiceCatalogue.type` (RG-02), et énumération `Role`.
+- Un Demande a de 0 à 2 validateurs : 0 pour un service sans validation (RG-10), 1 ou 2 sinon (RG-11).
+- Pièces jointes : 0..* par ticket. Nos règles (RG-05) limitent la taille, pas le nombre de fichiers.
+- La catégorie d'un ticket se lit via son service (`ServiceCatalogue` → `Categorie`), ce qui évite un ticket dont la catégorie ne correspond pas au service.
