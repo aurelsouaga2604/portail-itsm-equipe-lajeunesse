@@ -1,6 +1,6 @@
 # Portail ITSM SLD - Équipe la jeunesse
 
-## Membres et rôles (séance 1)
+## Membres et rôles (séance 1 & 2)
 - Marc-Aurel : Responsable du dépôt
 - Essoubo : Chef de projet
 - Minlehgui : Analyste métier
