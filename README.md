@@ -3,8 +3,8 @@
 ## Membres et rôles (séance 1 & 2)
 - Marc-Aurel : Responsable du dépôt
 - Essoubo : Chef de projet
-- Minlehgui : Analyste métier
-- Henry : Architecte
+- Minlehgui- henry : Analyste métier
+- kiyala- davon : Architecte
 
 ## Hypothèses
 Valeurs choisies par l'équipe quand le dossier ne les donne pas. À remplacer par la réponse du DSI si un jeton est joué.
