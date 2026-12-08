@@ -1,0 +1,114 @@
+// Portail ITSM SLD - Modèle relationnel (atelier 7)
+// Source : diagramme de classes (atelier 6). Une clé technique id partout.
+// Les contraintes CHECK (listes de valeurs, règles de gestion) sont dans schema.sql (atelier 8).
+
+Project portail_itsm_sld {
+  database_type: 'PostgreSQL'
+}
+
+// ---------- Tables de référence ----------
+
+Table categorie {
+  id integer [pk, increment]
+  libelle varchar(100) [not null, unique]
+}
+
+Table service_catalogue {
+  id integer [pk, increment]
+  libelle varchar(150) [not null, unique]
+  type varchar(10) [not null, note: 'INCIDENT ou DEMANDE (RG-02)']
+  validation_requise varchar(20) [not null, note: 'AUCUNE, MANAGER ou MANAGER_PUIS_DSI (RG-10, RG-11)']
+  niveau_traitement varchar(25) [not null, note: 'N1, N2_SYSTEMES_RESEAUX ou N2_APPLICATIONS (RG-02)']
+  categorie_id integer [not null]
+}
+
+Table niveau_priorite {
+  id integer [pk, increment]
+  priorite varchar(2) [not null, unique, note: 'P1 à P4']
+  delai_prise_en_charge_min integer [not null, note: 'en minutes ouvrées (RG-08)']
+  delai_resolution_min integer [not null, note: 'en minutes ouvrées']
+}
+
+// ---------- Utilisateurs et tickets ----------
+
+Table utilisateur {
+  id integer [pk, increment]
+  nom varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  identifiant_windows varchar(100) [not null, unique, note: 'RG-01 : compte Windows vérifié par l\'annuaire']
+  role varchar(30) [not null]
+  manager_id integer [note: 'NULL pour le DSI']
+}
+
+// Incident et Demande : stratégie 1, une seule table (voir tracabilite.md)
+Table ticket {
+  id integer [pk, increment]
+  numero integer [not null, unique, note: 'RG-06']
+  type varchar(10) [not null, note: 'INCIDENT ou DEMANDE']
+  description text [not null]
+  impact varchar(20) [note: 'NULL possible pour une demande']
+  urgence varchar(10) [note: 'NULL possible pour une demande']
+  priorite varchar(2) [note: 'calculée par le portail (RG-04)']
+  statut varchar(25) [not null, note: 'pas de valeur par défaut : le statut initial dépend du type (RG-06)']
+  date_creation timestamp [not null, default: `now()`]
+  diagnostic text [note: 'tests déjà effectués, transmis au N2 (RG-14)']
+  nom_logiciel varchar(100) [note: 'rempli seulement pour une demande']
+  justification text [note: 'rempli seulement pour une demande']
+  demandeur_id integer [not null]
+  technicien_affecte_id integer
+  service_id integer [not null]
+}
+
+Table piece_jointe {
+  id integer [pk, increment]
+  ticket_id integer [not null]
+  nom_fichier varchar(255) [not null]
+  type_fichier varchar(100) [not null, note: 'type MIME : image/png, application/pdf...']
+  taille_mo decimal(6,2) [not null, note: 'RG-05']
+}
+
+Table historique_statut {
+  id integer [pk, increment]
+  ticket_id integer [not null]
+  ancien_statut varchar(25) [note: 'NULL pour la ligne de création du ticket']
+  nouveau_statut varchar(25) [not null]
+  date_heure timestamp [not null, default: `now()`]
+  motif text
+  auteur_id integer [note: 'NULL quand c\'est le système qui agit (RG-09)']
+}
+
+// Classe d'association Validation : une table avec ses colonnes (règle 3)
+Table validation {
+  id integer [pk, increment]
+  demande_id integer [not null]
+  validateur_id integer [not null]
+  ordre integer [not null, note: '1 = manager, 2 = DSI (RG-11)']
+  decision varchar(10) [not null, default: 'EN_ATTENTE']
+  motif text [note: 'obligatoire en cas de refus (RG-12)']
+  date_demande timestamp [not null, default: `now()`]
+  date_decision timestamp
+
+  indexes {
+    (demande_id, validateur_id) [unique, name: 'uq_validation_demande_validateur']
+    (demande_id, ordre) [unique, name: 'uq_validation_demande_ordre']
+  }
+}
+
+// ---------- Clés étrangères : du côté de l'étoile ----------
+
+Ref: service_catalogue.categorie_id > categorie.id [delete: restrict]
+
+Ref: utilisateur.manager_id > utilisateur.id [delete: set null]
+
+Ref: ticket.demandeur_id > utilisateur.id [delete: restrict]
+Ref: ticket.technicien_affecte_id > utilisateur.id [delete: set null]
+Ref: ticket.service_id > service_catalogue.id [delete: restrict]
+
+// Compositions : la partie ne vit pas sans le tout
+Ref: piece_jointe.ticket_id > ticket.id [delete: cascade]
+Ref: historique_statut.ticket_id > ticket.id [delete: cascade]
+Ref: validation.demande_id > ticket.id [delete: cascade]
+
+// Audit : on ne perd pas l'auteur d'un changement
+Ref: historique_statut.auteur_id > utilisateur.id [delete: restrict]
+Ref: validation.validateur_id > utilisateur.id [delete: restrict]

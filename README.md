@@ -16,3 +16,4 @@ Valeurs choisies par l'équipe quand le dossier ne les donne pas. À remplacer p
 - [HYPOTHÈSE] Le portail lit le manager du demandeur dans l'annuaire Active Directory (UC02).
 - [HYPOTHÈSE] Stagiaires et prestataires sans compte dans l'annuaire : pas de compte spécifique en version 1, le support enregistre leurs demandes à leur place.
 - [HYPOTHÈSE] Clôture : le technicien passe le ticket à « Résolu », le demandeur confirme ou rouvre, clôture automatique après 3 jours ouvrés sans réponse, réouverture possible 5 jours ouvrés après la clôture.
+- [HYPOTHÈSE] Délais de la grille du DSI (RG-08) stockés en minutes ouvrées, avec 1 jour ouvré = 8 heures (480 minutes). Valeurs chargées dans `02-donnees/tests-contraintes.sql`.

@@ -128,3 +128,4 @@ Ajustements faits en dessinant :
 - Un Demande a de 0 à 2 validateurs : 0 pour un service sans validation (RG-10), 1 ou 2 sinon (RG-11).
 - Pièces jointes : 0..* par ticket. Nos règles (RG-05) limitent la taille, pas le nombre de fichiers.
 - La catégorie d'un ticket se lit via son service (`ServiceCatalogue` → `Categorie`), ce qui évite un ticket dont la catégorie ne correspond pas au service.
+- **Délais de `NiveauPriorite` (atelier 7)** : `delaiPriseEnCharge` et `delaiResolution` passent de String à Integer (minutes ouvrées), pour calculer `delaiDepasse()` et écrire un CHECK. `diagramme-classes.puml` et `diagramme-classes.drawio` sont mis à jour.

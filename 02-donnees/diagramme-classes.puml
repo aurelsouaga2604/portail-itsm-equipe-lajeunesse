@@ -140,8 +140,8 @@ class HistoriqueStatut {
 
 class NiveauPriorite {
   - priorite : Priorite
-  - delaiPriseEnCharge : String
-  - delaiResolution : String
+  - delaiPriseEnCharge : Integer
+  - delaiResolution : Integer
 }
 
 class Validation {
